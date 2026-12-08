@@ -1,6 +1,8 @@
 /**
- * Semantic Vector Embedding & Cosine Similarity Service
- * Provides vector representation and similarity scoring for FashionCLIP-style discovery.
+ * Product-search vectors. This is a 128-d hashed bag of words, or a 512-d CLIP
+ * vector when HUGGINGFACE_API_KEY is set. Lengths often disagree, so search
+ * ignores a stored vector that does not match the query vector.
+ * The chatbot does not use this module. Its index lives in backend/rag.
  */
 
 // Domain weights for luxury tailoring discovery

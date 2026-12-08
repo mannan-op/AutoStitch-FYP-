@@ -42,7 +42,7 @@ const INFO_CONTENT = {
         <h3>Exchange Process</h3>
         <p>To initiate an exchange, please visit your Orders dashboard and select the item you wish to exchange. Our courier partner will pick up the item from your location.</p>
         <h3>Refund Timeline</h3>
-        <p>Refunds are processed within 5-7 business days after the returned item is received and inspected by the respective boutique.</p>
+        <p>After the boutique receives and inspects the return, please allow up to 21 business days for the refund to be processed.</p>
       </>
     )
   },

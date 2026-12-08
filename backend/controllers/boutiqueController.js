@@ -1,4 +1,5 @@
 const Boutique = require('../models/Boutique');
+const { syncBoutiqueRecord } = require('../rag/ingest');
 
 // @desc    Get boutique details by ID
 // @route   GET /api/boutiques/:id
@@ -98,6 +99,11 @@ const submitBoutiqueKyc = async (req, res) => {
     };
 
     await boutique.save();
+    try {
+      await syncBoutiqueRecord(boutique);
+    } catch (indexError) {
+      console.warn('[RAG] boutique index:', indexError.message);
+    }
 
     // Create notification for all admins
     try {

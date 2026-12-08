@@ -198,6 +198,17 @@ npm run dev
 # Application accessible at http://localhost:5173
 ```
 
+### 5. Chatbot knowledge index
+
+Stitchie answers from retrieved products, boutiques, stores, and the platform FAQ. With MongoDB running:
+
+```bash
+cd backend
+npm run rag:ingest
+```
+
+The API also rebuilds that index after it connects, unless `RAG_AUTO_INGEST=false`. See [docs/rag-plan.md](docs/rag-plan.md).
+
 ---
 
 ## 🌐 API Endpoints Reference
@@ -223,6 +234,10 @@ npm run dev
 
 ### 🎟️ Coupons & Discounts (`/api/coupons`)
 * `POST /api/coupons/validate` — Validate promo code and compute real-time discount
+
+### 💬 Stitchie chatbot (`/api/chatbot`)
+* `POST /api/chatbot` — Grounded reply. Body: `{ message, sessionId }`. Returns `reply`, `sources`, `sessionId`, `confidence`
+* `GET /api/chatbot/session/:sessionId` — Last 10 stored turns for that chat
 
 ### 🏪 Boutiques & Compliance (`/api/boutiques`)
 * `GET /api/boutiques` — Public directory of approved atelier partners

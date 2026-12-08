@@ -47,6 +47,9 @@ Thumbs.db
 *.sublime-workspace
 *.sublime-project
 
+# Local sentence-transformer cache for the chatbot (downloaded on first ingest)
+backend/.cache/
+
 # Temporary / Scratch files
 scratch/
 output/
