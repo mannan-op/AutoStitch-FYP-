@@ -7,7 +7,7 @@ const faqs = [
     id: "general",
     items: [
       { q: "How can I contact Auto Stitch?", a: "Our dedicated client services team is available to assist you Monday through Friday, excluding major holidays. You may write to us at autostitchsecurity@gmail.com." },
-      { q: "Where are your stores located?", a: "We have partner boutiques located in Lahore, Karachi, and Islamabad. Please visit our Store Locations page for exact addresses and operating hours." }
+      { q: "Where are your stores located?", a: "Published stores are the Experience Center in Faisalabad, Gulberg Boutique Hub in Lahore, and the Clifton flagship in Karachi. Open Store Locations for addresses and hours." }
     ]
   },
   {
@@ -31,7 +31,7 @@ const faqs = [
     category: "Payment",
     id: "payment",
     items: [
-      { q: "What payment types are accepted?", a: "We securely accept Visa, Mastercard, JazzCash, EasyPaisa, and Cash on Delivery (COD) for eligible domestic orders within Pakistan." },
+      { q: "What payment types are accepted?", a: "Checkout accepts Cash on Delivery. The card form checks the number, expiry, and CVC in your browser only; this build does not send or store the card. Pay-in-4 installments use Stripe when Stripe is configured. JazzCash and EasyPaisa are not accepted at checkout." },
       { q: "When will payment be processed?", a: "For credit cards and mobile wallets, payment is authorized and processed at the time of checkout." }
     ]
   },
@@ -51,7 +51,7 @@ const faqs = [
     items: [
       { q: "What is Auto Stitch's return policy?", a: "We accept returns within 14 days of delivery for unworn, undamaged items with all original tags attached. Custom-stitched and altered items are final sale." },
       { q: "How can I process a Domestic return or exchange?", a: "Please visit our Returns Portal to initiate a return, select the item(s), and print your pre-paid courier return label." },
-      { q: "When will I receive a refund?", a: "Refunds are processed within 5-7 business days after the returned item is successfully received and inspected." }
+      { q: "When will I receive a refund?", a: "After the returned item is received and inspected, please allow up to 21 business days for the refund to be processed." }
     ]
   }
 ];

@@ -1,9 +1,43 @@
 import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { MessageSquare, X, Send, Minus, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import API_URL from '../../config/api';
 import './Chatbot.css';
+
+const SESSION_KEY = 'stitchie.sessionId';
+
+function readSessionId() {
+  try {
+    return localStorage.getItem(SESSION_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+function storeSessionId(id) {
+  if (!id) return;
+  try {
+    localStorage.setItem(SESSION_KEY, id);
+  } catch {
+    // Ignore private-mode and quota errors. The reply still renders.
+  }
+}
+
+function ensureSessionId() {
+  const existing = readSessionId();
+  if (existing) return existing;
+  const created = globalThis.crypto?.randomUUID
+    ? crypto.randomUUID()
+    : `s-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  storeSessionId(created);
+  return created;
+}
+
+function isSafeInternalPath(url) {
+  return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//') && !url.includes('\\');
+}
 
 export default function Chatbot() {
   const [isOpen, setIsOpen] = useState(false);
@@ -14,6 +48,24 @@ export default function Chatbot() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef(null);
+  const startedRef = useRef(false);
+
+  useEffect(() => {
+    const existing = readSessionId();
+    if (!existing) return undefined;
+    let cancelled = false;
+    axios.get(`${API_URL}/api/chatbot/session/${encodeURIComponent(existing)}`)
+      .then(({ data }) => {
+        if (cancelled || startedRef.current) return;
+        if (data?.success && Array.isArray(data.messages) && data.messages.length > 0) {
+          setMessages(data.messages);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -23,22 +75,36 @@ export default function Chatbot() {
 
   const handleSend = async (e) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    const text = input.trim();
+    if (!text || isLoading) return;
 
-    const userMsg = { role: 'user', content: input };
+    startedRef.current = true;
+    const userMsg = { role: 'user', content: text };
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     setIsLoading(true);
 
     try {
-      const { data } = await axios.post(`${API_URL}/api/chatbot`, { message: input });
-      if (data.success) {
-        setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
+      const { data } = await axios.post(`${API_URL}/api/chatbot`, {
+        message: text,
+        sessionId: ensureSessionId(),
+      });
+      if (data.success && data.reply) {
+        if (data.sessionId) storeSessionId(data.sessionId);
+        setMessages(prev => [...prev, {
+          role: 'assistant',
+          content: data.reply,
+          sources: Array.isArray(data.sources) ? data.sources : [],
+        }]);
       } else {
-        throw new Error('Failed to get reply');
+        throw new Error(data.message || 'Failed to get reply');
       }
     } catch (error) {
-      setMessages(prev => [...prev, { role: 'assistant', content: "Sorry, I'm having a bit of trouble connecting. Please try again later." }]);
+      const serverMessage = error.response?.data?.message;
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: serverMessage || "Sorry, I'm having a bit of trouble connecting. Please try again later.",
+      }]);
     } finally {
       setIsLoading(false);
     }
@@ -83,13 +149,30 @@ export default function Chatbot() {
       {!isMinimized && (
         <>
           <div className="chatbot-messages" ref={scrollRef}>
-            {messages.map((msg, i) => (
-              <div key={i} className={`chat-bubble ${msg.role}`}>
-                <div className="bubble-content">
-                  {msg.content}
+            {messages.map((msg, i) => {
+              const sources = (msg.sources || []).filter((source) => isSafeInternalPath(source.url)).slice(0, 4);
+              return (
+                <div key={i} className={`chat-bubble ${msg.role}`}>
+                  <div className="bubble-stack">
+                    <div className="bubble-content">
+                      {msg.content}
+                    </div>
+                    {msg.role === 'assistant' && sources.length > 0 && (
+                      <div className="chat-sources">
+                        <span className="chat-sources-label">Sources</span>
+                        <ul>
+                          {sources.map((source) => (
+                            <li key={`${source.url}-${source.title}`}>
+                              <Link to={source.url}>{source.title}</Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {isLoading && (
               <div className="chat-bubble assistant">
                 <div className="bubble-content typing">

@@ -1,6 +1,7 @@
 const Product = require('../models/Product');
 const Boutique = require('../models/Boutique');
 const { z } = require('zod');
+const { syncProductRecord } = require('../rag/ingest');
 
 // Validation schema for product creation/update
 const productSchema = z.object({
@@ -189,6 +190,11 @@ const updateProduct = async (req, res) => {
       { ...parsed.data, status: statusUpdate, embedding },
       { new: true, runValidators: true }
     );
+    try {
+      await syncProductRecord(updated);
+    } catch (indexError) {
+      console.warn('[RAG] product index:', indexError.message);
+    }
     res.json({ success: true, product: updated });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error', error: error.message });
@@ -207,6 +213,11 @@ const deleteProduct = async (req, res) => {
     }
     product.isActive = false;
     await product.save();
+    try {
+      await syncProductRecord(product);
+    } catch (indexError) {
+      console.warn('[RAG] product index:', indexError.message);
+    }
     res.json({ success: true, message: 'Product removed' });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error', error: error.message });

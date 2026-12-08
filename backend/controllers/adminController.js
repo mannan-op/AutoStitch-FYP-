@@ -5,6 +5,7 @@ const Order = require('../models/Order');
 const Bid = require('../models/Bid');
 const sendEmail = require('../utils/sendEmail');
 const { getBoutiqueStatusTemplate } = require('../utils/emailTemplates');
+const { syncProductRecord, syncBoutiqueRecord, removeChunk } = require('../rag/ingest');
 
 // @desc    Get admin dashboard stats
 // @route   GET /api/admin/stats
@@ -113,6 +114,11 @@ const approveBoutique = async (req, res) => {
     boutique.kyc.reviewedAt = new Date();
 
     await boutique.save();
+    try {
+      await syncBoutiqueRecord(boutique);
+    } catch (indexError) {
+      console.warn('[RAG] boutique index:', indexError.message);
+    }
 
     if (boutique.owner && boutique.owner.email) {
       try {
@@ -150,6 +156,11 @@ const rejectBoutique = async (req, res) => {
     boutique.kyc.reviewedAt = new Date();
 
     await boutique.save();
+    try {
+      await syncBoutiqueRecord(boutique);
+    } catch (indexError) {
+      console.warn('[RAG] boutique index:', indexError.message);
+    }
 
     if (boutique.owner && boutique.owner.email) {
       try {
@@ -378,6 +389,11 @@ const updateProductStatus = async (req, res) => {
     if (status === 'rejected') product.isActive = false;
 
     await product.save();
+    try {
+      await syncProductRecord(product);
+    } catch (indexError) {
+      console.warn('[RAG] product index:', indexError.message);
+    }
 
     res.json({ success: true, message: `Product ${status}`, product });
   } catch (error) {
@@ -395,6 +411,11 @@ const deleteProductAdmin = async (req, res) => {
     const product = await Product.findByIdAndDelete(req.params.id);
     if (!product) {
       return res.status(404).json({ success: false, message: 'Product not found' });
+    }
+    try {
+      await removeChunk(`product:${req.params.id}`);
+    } catch (indexError) {
+      console.warn('[RAG] product index:', indexError.message);
     }
     res.json({ success: true, message: 'Product permanently removed' });
   } catch (error) {

@@ -6,6 +6,7 @@ const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const { globalLimiter, authLimiter } = require('./middleware/rateLimiter');
+const { scheduleAutoIngest } = require('./rag/ingest');
 
 const path = require('path');
 dotenv.config();
@@ -121,6 +122,8 @@ const { initTryOnCleanupScheduler } = require('./utils/tryOnCleanupCron');
 
 // Initialize Socket.io
 initSocket(server);
+
+scheduleAutoIngest();
 
 // Initialize Background Schedulers
 if (process.env.NODE_ENV !== 'test') {
